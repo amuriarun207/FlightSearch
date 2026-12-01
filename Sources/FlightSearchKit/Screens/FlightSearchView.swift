@@ -69,6 +69,14 @@ public struct FlightSearchView: View {
                 }
             )
         }
+        .sheet(isPresented: Binding(
+            get: { model.showFlightList },
+            set: { if !$0 { model.dismissFlightList() } }
+        )) {
+            if let confirmation = model.confirmation {
+                FlightSearchListView(route: confirmation, flights: model.searchResults)
+            }
+        }
     }
 
     private var header: some View {

@@ -10,6 +10,8 @@ final class FlightSearchModel {
     private(set) var activeEndpoint: AirportEndpoint?
     private(set) var issues: [RouteIssue] = []
     private(set) var confirmation: ConfirmedRoute?
+    private(set) var searchResults: [Flight] = []
+    private(set) var showFlightList = false
 
     @ObservationIgnored
     let airports: [Airport]
@@ -67,9 +69,17 @@ final class FlightSearchModel {
         issues = found
         guard found.isEmpty, let origin, let destination else {
             confirmation = nil
+            searchResults = []
+            showFlightList = false
             return
         }
         confirmation = ConfirmedRoute(tripType: tripType, origin: origin, destination: destination)
+        searchResults = FlightSearchService.searchFlights(from: origin, to: destination)
+        showFlightList = true
+    }
+    
+    func dismissFlightList() {
+        showFlightList = false
     }
 
     private func invalidateSearchFeedback() {
